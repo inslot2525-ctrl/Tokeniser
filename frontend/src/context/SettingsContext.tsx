@@ -38,7 +38,7 @@ interface SettingsContextType {
 }
 
 const SettingsContext = createContext<SettingsContextType>({
-  mode: "free",
+  mode: "ai",
   setMode: () => {},
   geminiKey: "",
   rememberKey: false,
@@ -47,9 +47,9 @@ const SettingsContext = createContext<SettingsContextType>({
 });
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<Mode>(
-    read(local, MODE_KEY) === "ai" ? "ai" : "free"
-  );
+  // The hosted demo has no shared key or local model, so it always uses
+  // Gemini with the visitor's own key. (The backend still supports "free".)
+  const [mode, setModeState] = useState<Mode>("ai");
   const [rememberKey, setRememberKey] = useState(read(local, REMEMBER_KEY) === "1");
   const [geminiKey, setGeminiKey] = useState(
     read(session, GEMINI_KEY) ?? read(local, GEMINI_KEY) ?? ""

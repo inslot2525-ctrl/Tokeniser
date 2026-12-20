@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAgentContext } from "../../context/AgentContext";
 import useAgents from "../../hooks/useAgents";
 import { useHistory } from "../../context/HistoryContext";
@@ -9,12 +10,15 @@ import PromptStats from "../Prompt/PromptStats";
 import Pipeline from "../Pipeline/Pipeline";
 import LiveExecution from "../Execution/LiveExecution";
 import ResponseCard from "../Response/ResponseCard";
+import KeyPrompt from "../Common/KeyPrompt";
+import type { ModelOptions } from "../../services/api";
 
 import toast from "react-hot-toast";
 
 export default function Workspace() {
   const { prompt, setResult, setIsLoading, setError, startNewRun, stopRun } = useAgentContext();
-  const { mode, geminiKey } = useSettings();
+  const { mode, geminiKey, saveGeminiKey } = useSettings();
+  const [askKey, setAskKey] = useState(false);
   const { execute, cancel } = useAgents();
   const { addEntry } = useHistory();
 
@@ -24,20 +28,23 @@ export default function Workspace() {
     toast("Stopped", { icon: "⛔" });
   }
 
-  async function handleRun() {
+  async function handleRun(opts?: ModelOptions) {
     if (!prompt.trim()) {
       toast.error("Enter a prompt first");
       return;
     }
 
-    if (mode === "ai" && !geminiKey) {
-      toast.error("AI mode needs your Gemini API key. Add it in Settings.");
+    const run = opts ?? { mode, geminiKey };
+    // No key yet: ask for one instead of showing an error.
+    if (run.mode === "ai" && !run.geminiKey) {
+      setAskKey(true);
       return;
     }
+    setAskKey(false);
 
     startNewRun();
 
-    const { response, error, cancelled } = await execute(prompt, { mode, geminiKey });
+    const { response, error, cancelled } = await execute(prompt, run);
 
     if (response) {
       setResult(response);
@@ -71,13 +78,30 @@ export default function Workspace() {
 
   return (
     <div className="space-y-8">
-      <PromptEditor onSubmit={handleRun} />
-      <PromptToolbar onRun={handleRun} onStop={handleStop} />
+      <PromptEditor onSubmit={() => handleRun()} />
+      <PromptToolbar onRun={() => handleRun()} onStop={handleStop} onNeedKey={() => setAskKey(true)} />
+      {askKey && (
+        <KeyPrompt
+          feature="Run Agent"
+          onKey={(key, remember) => {
+            saveGeminiKey(key, remember);
+            handleRun({ mode: "ai", geminiKey: key });
+          }}
+          onClose={() => setAskKey(false)}
+        />
+      )}
       <PromptStats />
 
       <Pipeline />
       <LiveExecution />
-      <ResponseCard />
+      <ResponseCard
+        onAddKey={() => {
+          setAskKey(true);
+          setTimeout(() => {
+            document.getElementById("key-prompt")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 50);
+        }}
+      />
     </div>
   );
 }

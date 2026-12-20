@@ -1,10 +1,10 @@
-import { Copy, CheckCircle, Brain, Cpu, Route, DollarSign, Zap, ShieldCheck, AlertTriangle, Info } from "lucide-react";
+import { Copy, CheckCircle, Brain, Cpu, Route, DollarSign, Zap, ShieldCheck, AlertTriangle, Info, KeyRound } from "lucide-react";
 import { useState } from "react";
 import ContractCard from "../Contract/ContractCard";
 import { useAgentContext } from "../../context/AgentContext";
 import { isWarningStep } from "../../utils/steps";
 
-export default function ResponseCard() {
+export default function ResponseCard({ onAddKey }: { onAddKey?: () => void }) {
   const { result } = useAgentContext();
   const [copied, setCopied] = useState<"response" | "prompt" | null>(null);
 
@@ -86,12 +86,21 @@ export default function ResponseCard() {
       {!answered && (
         <div className="mt-7 flex gap-3 rounded-2xl border border-sky-500/20 bg-sky-500/5 px-5 py-4 text-sm text-sky-200">
           <Info size={18} className="mt-0.5 shrink-0" />
-          <p>
-            No model ran: free mode has no local model available here. Copy the optimized
-            prompt below into the AI tool you already use
-            {result.analysis?.recommended_route === "Gemini" ? " (this one needs a strong model)" : ""}
-            , or switch to AI mode with your Gemini key.
-          </p>
+          <div>
+            <p>
+              No model answered this time. Add your Gemini API key to get a full answer, or copy the optimized prompt below into the AI tool you already use
+              {result.analysis?.recommended_route === "Gemini" ? " (this one needs a strong model)" : ""}.
+            </p>
+            {onAddKey && (
+              <button
+                onClick={onAddKey}
+                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-400"
+              >
+                <KeyRound size={14} />
+                Add your Gemini API key
+              </button>
+            )}
+          </div>
         </div>
       )}
 

@@ -5,14 +5,14 @@ import Card from "../components/Common/Card";
 import Button from "../components/Common/Button";
 import { useSettings } from "../context/SettingsContext";
 import { API_URL, getDashboard } from "../services/api";
-import type { DashboardStats, Mode } from "../types/api";
+import type { DashboardStats } from "../types/api";
 
 function maskKey(key: string) {
   return key.length > 8 ? `${key.slice(0, 4)}…${key.slice(-4)}` : "••••";
 }
 
 export default function Settings() {
-  const { mode, setMode, geminiKey, rememberKey, saveGeminiKey, clearGeminiKey } = useSettings();
+  const { geminiKey, rememberKey, saveGeminiKey, clearGeminiKey } = useSettings();
   const [draftKey, setDraftKey] = useState("");
   const [remember, setRemember] = useState(rememberKey);
   const [showKey, setShowKey] = useState(false);
@@ -45,39 +45,17 @@ export default function Settings() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-white">Settings</h1>
 
-      {/* Mode + key */}
+      {/* Gemini key */}
       <Card>
-        <h2 className="text-base font-semibold text-white">Mode</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+          <KeyRound size={16} /> Your Gemini API key
+        </h2>
         <p className="mt-1 text-sm text-gray-500">
-          Free mode uses rules and local models only and never calls Gemini. AI mode uses
-          Gemini with your own API key, so you control the cost.
+          TokenWise answers, judges and enhances prompts with Gemini, using your own API key, so
+          you control the cost. Compression runs locally and needs no key.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {([
-            { value: "free", title: "Free", body: "Rule-based compression and answer checks. Answers come from Ollama when it's running; otherwise you get the optimized prompt to use anywhere." },
-            { value: "ai", title: "AI (your Gemini key)", body: "Adds Gemini answers for hard prompts, the LLM judge, and escalation when a local answer fails a check." },
-          ] as { value: Mode; title: string; body: string }[]).map((m) => (
-            <button
-              key={m.value}
-              onClick={() => setMode(m.value)}
-              aria-pressed={mode === m.value}
-              className={`rounded-2xl border p-4 text-left transition ${
-                mode === m.value
-                  ? "border-orange-500/60 bg-orange-500/10"
-                  : "border-white/10 bg-black/30 hover:border-white/20"
-              }`}
-            >
-              <p className="text-sm font-semibold text-white">{m.title}</p>
-              <p className="mt-1 text-xs leading-5 text-gray-400">{m.body}</p>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 border-t border-white/10 pt-5">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <KeyRound size={15} /> Gemini API key
-          </h3>
+        <div className="mt-4">
 
           {geminiKey ? (
             <div className="mt-3 flex flex-wrap items-center gap-3">
